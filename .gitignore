@@ -1,0 +1,14 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+*.jks
+*.keystore
+*.apk
+*.aab
+.DS_Store
+graphify-out/cache/
+graphify-out/memory/
+node_modules/
+layout-shots/

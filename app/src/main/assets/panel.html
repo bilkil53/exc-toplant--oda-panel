@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oda Paneli</title>
+
+<style>
+:root{--blue:#1953B1;--blue-d:#123C85;--blue-l:#6496FC;--bg:#F3F5F8;--ink:#212529;--mut:#71869B;--free:#1E8E5A;--busy:#C62828;--soon:#E08A00}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0d1117;overflow:hidden;font-family:Roboto,sans-serif}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:800px;background:var(--bg);color:var(--ink);position:relative;overflow:hidden;transform-origin:center;flex:none;user-select:none;cursor:pointer}
+header{height:96px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 48px}
+.room{font-size:36px;font-weight:700;letter-spacing:.2px}
+.sub{font-size:18px;opacity:.8;margin-top:2px}
+.clock{text-align:right}
+.clock b{font-size:48px;font-weight:500;display:block;line-height:1}
+.clock span{font-size:18px;opacity:.85}
+.page{position:absolute;top:96px;left:0;right:0;bottom:44px;padding:36px 48px;opacity:0;transition:opacity .6s;pointer-events:none}
+.page.on{opacity:1}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:32px;height:100%}
+.card{border-radius:20px;padding:40px;display:flex;flex-direction:column}
+.now{color:#fff}
+.now.busy{background:var(--busy)}.now.free{background:var(--free)}
+.tag{font-size:20px;font-weight:500;letter-spacing:2px;opacity:.9}
+.big{font-size:48px;font-weight:700;line-height:1.12;margin:14px 0 10px}
+.who{font-size:30px;opacity:.95}
+.rng{font-size:44px;font-weight:500;margin-top:auto}
+.bar{height:12px;background:rgba(255,255,255,.3);border-radius:6px;margin:16px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;border-radius:6px}
+.left{font-size:22px;opacity:.95}
+.next{background:#fff;border:2px solid #dfe5ee}
+.next .tag{color:var(--mut)}
+.next .t{font-size:56px;font-weight:700;color:var(--blue);margin:18px 0 6px}
+.next .s{font-size:28px;font-weight:500;line-height:1.2}
+.next .w{font-size:26px;color:var(--mut);margin-top:10px}
+.chip{display:inline-block;margin-top:auto;align-self:flex-start;padding:10px 20px;border-radius:30px;font-size:22px;font-weight:500;background:#e8effc;color:var(--blue)}
+.chip.soon{background:#fff1d6;color:#8a5500}
+h2{font-size:28px;font-weight:700;color:var(--blue);margin-bottom:20px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-size:20px;font-weight:400;color:var(--mut)}
+.tl{position:relative;height:120px;background:#fff;border-radius:16px;border:2px solid #dfe5ee;margin-bottom:24px;padding:0 20px}
+.tl .ax{position:absolute;left:20px;right:20px;top:0;bottom:0;overflow:hidden}
+.tl .h{position:absolute;top:0;bottom:0;border-left:1px solid #e6ebf2}
+.tl .h em{position:absolute;bottom:6px;left:6px;font-style:normal;font-size:15px;color:var(--mut)}
+.tl .m{position:absolute;top:16px;height:60px;border-radius:8px;background:var(--blue-l);opacity:.9}
+.tl .m.past{background:#b8c4d6}.tl .m.cur{background:var(--busy);opacity:1}
+.tl .nl{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
+.tl .nl:before{content:"ŞİMDİ";position:absolute;top:-1px;left:6px;font-size:13px;font-weight:700}
+.list{background:#fff;border-radius:16px;border:2px solid #dfe5ee;overflow:hidden}
+.row{display:grid;grid-template-columns:200px 1fr 190px;align-items:center;padding:0 28px;height:72px;border-bottom:1px solid #edf0f5;font-size:24px}
+.row:last-child{border:0}
+.row .tm{font-weight:700;color:var(--blue)}
+.row .sj b{font-weight:500}.row .sj span{color:var(--mut);font-size:19px;margin-left:12px}
+.st{justify-self:end;font-size:18px;font-weight:500;padding:6px 16px;border-radius:20px}
+.st.done{background:#eceff4;color:var(--mut)}.st.cur{background:#fde4e4;color:var(--busy)}.st.wait{background:#e8effc;color:var(--blue)}
+.row.done{opacity:.55}
+footer{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;justify-content:center;gap:12px}
+.dot{width:12px;height:12px;border-radius:6px;background:#c5cedb}.dot.on{background:var(--blue);width:34px}
+.brand{position:absolute;left:48px;font-size:16px;color:var(--mut);letter-spacing:.3px}
+header{background:linear-gradient(110deg,#123C85,#1953B1,#2E6BD0,#1953B1,#123C85);background-size:300% 100%;animation:hdr 14s ease-in-out infinite}
+@keyframes hdr{50%{background-position:100% 0}}
+.clock b i{font-style:normal;animation:blink 1s steps(2,start) infinite}
+@keyframes blink{50%{opacity:.25}}
+.page{transform:translateX(60px)}.page.on{transform:none;transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.page.on .card{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+.page.on .next{animation-delay:.15s}
+@keyframes up{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
+.now{position:relative;overflow:hidden}
+.now:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent);animation:shine 5s ease-in-out infinite}
+@keyframes shine{60%,100%{left:130%}}
+.now .tag:before{content:"";display:inline-block;width:16px;height:16px;border-radius:50%;background:#fff;margin-right:14px;vertical-align:-1px;animation:ring 1.6s ease-out infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,255,255,.8)}100%{box-shadow:0 0 0 18px rgba(255,255,255,0)}}
+.page.on .now.busy{animation:up .7s both,glow 3s ease-in-out infinite .7s}
+@keyframes glow{50%{box-shadow:0 0 50px rgba(198,40,40,.45)}}
+.page.on .now.free{animation:up .7s both,glowg 3s ease-in-out infinite .7s}
+@keyframes glowg{50%{box-shadow:0 0 50px rgba(30,142,90,.45)}}
+.bar i{animation:grow 1.4s cubic-bezier(.2,.8,.2,1) both;transition:width 1s}
+@keyframes grow{from{width:0!important}}
+.chip.soon{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08);background:#ffe3a8}}
+.page.on .row{animation:rowin .6s cubic-bezier(.2,.8,.2,1) both}
+.page.on .row:nth-child(2){animation-delay:.1s}.page.on .row:nth-child(3){animation-delay:.2s}.page.on .row:nth-child(4){animation-delay:.3s}.page.on .row:nth-child(5){animation-delay:.4s}.page.on .row:nth-child(6){animation-delay:.5s}
+@keyframes rowin{from{opacity:0;transform:translateX(-50px)}to{opacity:1;transform:none}}
+.page.on .tl .m{transform-origin:left;animation:mgrow .9s cubic-bezier(.2,.8,.2,1) both .3s}
+@keyframes mgrow{from{transform:scaleX(0)}}
+.tl .m.cur{animation:mgrow .9s both .3s,mpulse 1.8s ease-in-out infinite 1.2s}
+@keyframes mpulse{50%{box-shadow:0 0 0 6px rgba(198,40,40,.25)}}
+.tl .nl{animation:nlp 1.6s ease-in-out infinite}
+@keyframes nlp{50%{opacity:.35}}
+.row .st.cur{animation:pulse 1.6s ease-in-out infinite}
+#prog{transition:width .1s linear}
+#prog{position:absolute;left:0;bottom:0;height:5px;background:var(--blue-l);width:0}
+
+.hl{display:flex;align-items:center;gap:22px}.logo{height:64px;width:auto;display:block}
+.now.busy{background:linear-gradient(135deg,#0F3A80,#1953B1 60%,#2E6BD0)}
+.now.free{background:#fff;color:var(--ink);border:2px solid #dfe5ee}
+.now.free .big{color:var(--free)}.now.free .rng{color:var(--mut)}
+.now.free:after{display:none}
+.now .tag:before{--dc:#FF5A5A;background:var(--dc);animation:ringc 1.6s ease-out infinite}
+.now.free .tag:before{--dc:#1E8E5A}
+@keyframes ringc{0%{box-shadow:0 0 0 0 var(--dc)}100%{box-shadow:0 0 0 18px transparent}}
+.page.on .now.busy{animation:up .7s both,glow 3s ease-in-out infinite .7s}
+@keyframes glow{50%{box-shadow:0 0 50px rgba(25,83,177,.5)}}
+.tl .m.cur{background:var(--blue-d)}
+@keyframes mpulse{50%{box-shadow:0 0 0 6px rgba(25,83,177,.28)}}
+.st.cur{background:#dbe6fb;color:var(--blue-d)}
+#idle{position:absolute;inset:0;background:#000;z-index:10;opacity:0;pointer-events:none;transition:opacity 1.5s;color:#5d6b7c;text-align:center}
+#idle.on{opacity:1;pointer-events:auto}
+#idle .logo{position:absolute;height:44px;opacity:.35;animation:drift 90s ease-in-out infinite alternate}
+#iclk{position:absolute;left:0;right:0;font-size:96px;font-weight:300;top:42%;animation:drift2 90s ease-in-out infinite alternate;color:#4a5668}
+#imsg{position:absolute;left:0;right:0;top:58%;font-size:22px;animation:drift2 90s ease-in-out infinite alternate;color:#364151}
+@keyframes drift{from{left:6%;top:10%}to{left:88%;top:84%}}
+@keyframes drift2{from{transform:translate(-60px,-40px)}to{transform:translate(60px,40px)}}
+.av{display:inline-flex;align-items:center;justify-content:center;min-width:2.1em;height:2.1em;padding:0 .5em;border-radius:1.05em;background:rgba(25,83,177,.12);color:var(--blue);font-weight:700;letter-spacing:1px;font-size:.8em}
+.now.busy .av{background:rgba(255,255,255,.22);color:#fff;font-size:1em}
+.row .sj span{font-size:19px}
+#idle.we>*{display:none}
+#idle.we{transition:opacity .3s}
+#demo{position:absolute;right:72px;font-size:16px;color:var(--mut);font-weight:500}#demo.bad{color:#8a5500;background:#fff1d6;padding:4px 12px;border-radius:12px}
+.at{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:22px}
+.al{font-size:18px;opacity:.8;width:100%;margin-bottom:4px}
+.av.sm{font-size:19px;min-width:2.3em;height:2.3em;border-radius:1.2em}
+.av.more{background:transparent!important;border:2px dashed currentColor;opacity:.8}
+.next .at .al{color:var(--mut)}
+.now.free .at{display:none}
+.grid>*{min-height:0}.card{overflow:hidden}
+.big,.next .s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.at{flex-wrap:wrap;overflow:hidden;max-height:86px}
+.room{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+#demo{max-width:42%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p2{display:flex;flex-direction:column}#p2 .list{flex:1;min-height:0}
+.row .sj{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.more{color:var(--mut);font-size:20px;grid-template-columns:1fr}
+#gear{position:absolute;right:16px;bottom:4px;width:44px;height:36px;border:0;background:none;color:var(--mut);opacity:.55;padding:5px 9px;cursor:pointer}#gear:active{opacity:1}
+.who,.w{display:flex;align-items:center;gap:14px;min-width:0}
+.onm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400;font-size:.8em;min-width:0}.onm b{font-weight:500}
+.nm{flex-shrink:0;font-size:20px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95}.nm b{font-weight:500}.nm.more{opacity:.7;font-size:19px}
+.at{max-height:none;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px}
+.card>*{flex-shrink:0}.card>.at{flex-shrink:1;min-height:64px}
+header>.hl{flex:1;min-width:0;margin-right:24px}header>.hl>div{min-width:0}.room{max-width:none}
+.clock{flex:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header>
+ <div class="hl"><img class="logo" alt="Türkiye Katılım" src="data:image/png;base64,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"><div><div class="room">Leylak</div><div class="sub">Türkiye Katılım Sigorta &amp; Türkiye Katılım Hayat Emeklilik · 17. Kat</div></div></div>
+ <div class="clock"><b id="clk">--:--</b><span id="dt"></span></div>
+</header>
+
+<section class="page on" id="p1">
+ <div class="grid">
+  <div class="card now" id="nowCard"></div>
+  <div class="card next" id="nextCard"></div>
+ </div>
+</section>
+
+<section class="page" id="p2">
+ <h2>Günün programı <small id="sum"></small></h2>
+ <div class="tl"><div class="ax" id="ax"></div></div>
+ <div class="list" id="list"></div>
+</section>
+
+<div id="idle"><img class="logo" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEwAAABUCAYAAAAoEtHdAAAKZ0lEQVR4AezcjZncNBDG8VwqCBUAFQAdQAVABZAOoAJCBUAFQAVABUAFQAVJB0kHx/vzrfaxd/2h9dpeX4DHc7ZlWdL8PTMayxuePvn/v4sI/GeA3d/ffxj5uE8uIfZWAAsEMD7L/kXkx8jvkb8ixy1Q/or83ifHSg8H7tXOV6l7tj06YNHpvciXke8ilLuPVmD8kv03kS8jH0c+jAxtr3Lhj8i3keeRTyLv3z3890l2LyLfp+xsexTAAob1APQyGpAfs2cBwORwcitwPk/NdwIDnALmp5z/EQExl8e33QI7QOJer6MC6wHovRzXbJRnIZ8HhK3A+TUnb2oaGKqzK2CBxN3ED1YEEvd6NjT4k/IC6aNAYUFfZ//rSZ2rT3cBLKAEbW4GlDhUa0ms5adQaEP6O+erbTcFFlCmeTOXoM2aahVlTYI1S3oeS1oVUntQNwEWUFyPy4FVG7iNW/AWl4ASrFmY8s1kU2AB9SzyItpxvc+yr92AErjJrLiUfvXNoqUk4iSRlkyJiUfdr7SxGbB0xpK4nhhVC6pxvbgcUKDV3vdEfxGK/pK9B2S2ZdFipTEQY2pLyd24+G/pTJ72c/pv8rLs36wOLIP1ZL9L5wZbG8xT/YnBCuaCuvNROfTDegCSzOoPFJY81C8wTfqRxrm5HM3DMcN+H0Dys86DWhVYlPDEDFwOlTH1bWdllADKU52MUemjgZRWWBDrASingxuXLhOGfsCRn7HmwZvKhdWAUSSdgAVaDqu2b/NUKQHa4A1p26TB3WohaQ8kFmTSMGFUATodxCrAopDA7mnXJp0siSu473SMx/O0C5R2xSTuNta+NrkzV/MQQFJ2bG/OweLAohSFKFM7Hk+fUp1Y0b45bYqDYAI1la+BIv5pU442y5La/bePFwUWxcCaUqjdv6fu6VOyXX48TptiElA1D6GAqop/x04uOFgMWBSbA0tc6R1u2mNVklsy5nruF8hZ1GqgdEIWARblpA2XWtYYLLkRq2JdxjkkLFMQJ4u63lCHiwBL4/9EajduOAYLeLNrrVWxrtq+r663CLCkAmYjq5ae+NigpmBxazLWhmvSD1Y11Z+6i8psYHHDTvYcaGa5MWiy5jHLAop1jSkIEFBmzLF6q12bDSwj8lLaUTDQpAh90MQXy8O57XwL/FpYcrVNXfB0tNcAk8HXQmMVrOO0fy/JNRMG4GB5IGdtbFlwDbASlIegfRRFKCje2Oe0u8WyWOjpeyaw3FtOxSq9zkgZetvotrj+2SxgUbTAKiMEjaWU8ydxz2IVvfEmbbBQ9wBhxUB8k8QCxJrkVF6KATy2u8rBBY3OApb2KZtdZ7PAJhYdCwNtTNk3uQ4OSFYMzKDgHe/f48FcYEO6WGrpQBuqGFgscOjybsvnApOJDylVDa2vgbiqVyIfbsW3vio3LZsLbGrQoFkrP411Z/cFkHV27myl1OuQNS7vj2d191AwF9i7FYNnhR1ogeP7I5g++zc/Fkk7XoMEf++NJRl+FZf19pDL+9rmAiuKTWljcgCNsBwfQcQ4qYRrQ/dLKYau3bR8LrBLBg0Ma5t0z0OjZtabZvOHcfTu5gIDoLfBBQp/iDuCtkBTyzcxF9jyI3loEShJ7MPZDv9eDCyBuzZ+zVF319ZFoYuABZbcSOB27xqya+uicBWwgJJIypHMcLXBW/uXiFcjLnnJPZvXHQUWUJJKeZJEck1XpPhuUwmDK9ILLKDKB1Ow5syIpf3aPet6FO+WHWAB5T1O1s39xKtaha+t9yisi5INsAMo61ZAycJd20q8Bj0K6wLkaWBxOTOfL8trBXR9DQn339Kah8ZRVc7CLNpxiVs+5W/y4G7xsKogtSs99RoSEXTfzwVr6NbTc7jpZgbeOhTMUpCFHW8MOGvoPpP5gLH18gorA+44nj0edICVAQbc3xEfJVgdd90qoTRDl2Hsct8LrIw00MxgZk/gAFw7znmjMAmVIexuPwqsjDbgfOEpcY7LmijK5aX3Xr+WbnOx9qqAtXsLPJOCn2S3i5c8lmbsdgK4GNiBDGiHw1V2JoBdphlzga3pkp4AWBJpx7uSWcDilmZNUquMCUOqIv6ZdQkrJUNt+PTme8DQ9YnydS7PAnYYSq2V+SWzCUOq4jdifjNB/H6ChP/dXdoEk4BpIRFMn95yaT/bNcD+rFDDPz+pSoDv7u7AJGD6rQWYUpqKbrarcg2wKQtjVV9vp8o2PV0DbCyJ9Yolbo1qkRduX8J3F6fGBj0bWFxoyMKUT8I6DAqs5icDgfcy4gu535r5d0R+UmCJfFfvl7OBHRQWmA+HzQ4ssec4gwaCVVxgmgrtP4EuvgnwioHxWmRtTEoh47dEDuTrtNPbhhu3lGuBAVTGC9LzQLBvyqKkfIrSfpnjuClv/0l9cQ64dvHpsXtZ382hXQus/IMGkFhWGyClWQklWY8vT8rOJNC4cC20m6Ya1wIrgd+vpDuwYl1gtZUTj5SdAVNwATTWerN04ypgUVIMA8ue3o0ElnUtsag5b/0RyKegsbbWLb2H3jWB46q9FdYqvAqYQQVa56dJgQXU2GrDFDSuKePn5roYEtZrQrAfqrN4+dXA2iM6wBq0oFbdKWgs1qJl52G07i+HLIylEXGylK+2XxRYRvlBpHabgmbR0kcZUmtt8jcQa8dwcb2LgE21HvesSRHazYAmcR1UMm2yMtbmpbx9b9+x/I2brgZuUWA0iIKCdo1yqhNpByUlrc7PJG2yNjMjcGLcWZ1WAfgFnLeGRV11cWAGHgUpB9yUK6lOKCkxdZ/zXkm7PspoFzgPZax9bZqAPAxWzJqV9bZdW7gKMJ1HOZZgtuvkZ66NiHSBcqxusFraBs4y0DupBCC3zeHgpj2TkVcsEwR4syxvNWCGHsXAAq28LyqeEsqBVhWH0odlJBNDLTxpCHjF8vybAZ/3qgCuCgyZKCT+mAyAK28GLk2JOAQct5qq61/P6aeBlz7vcoP+uC3rG+rXw5Ezem0DkAUKDSBaIvd20omtqwPLwJstSsitrOtToimr+OOpC9yU6Ax86l79RbitNxExjwWCyIWNgRhTW3iEpoH8NAce2hfJL1k7gM82A5bOixUI7BTw5BXXCFigES5Vc0+nTuCxQEvgrBBIYsFgSqzAqGu5ff3/HVZn1IeTDF7QFnc8cU/4cGVyB5ygzX0E7qtnvckeTypsamEnfbM4Txw0rmpWPa0ydN64ai4Cx2W5UE7X324KrKgXi/MJTmzhqmLLUJAut5Q9CzMpmBzAE6xXhbcLYEX7gOOq4gVwXJbVjSWn5VZ7VmfGa8ObFe80NiS7AtYeZOA1X56yN7uBJ5ertbwCT7zLJHdvsjDTybdYZburi453C6ytRaCB5+MuyyPcF8DaCcNkIUWQb8m1uG+BaPKQb4Hc7rb3+FEAa4888Lit1ABAKYEk1aTBCsU/bgxkyanat5djcApEWb8PNSDe578CknuX+sf9owN2HHnrIBBNGqxQ/JM3Ael/75BLD1uqg2pGPpOHGse/7tUOC85t3e2tANZVqf8sOECVxpxJ/x39pf8CAAD///kFXRgAAAAGSURBVAMAwQjI5aXD+AQAAAAASUVORK5CYII="><div id="iclk">--:--</div><div id="imsg">Oda şu an kullanım dışı</div></div>
+<footer><div id="demo"></div><button id="gear" aria-label="Ayarlar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><div class="brand">Türkiye Katılım Sigorta &amp; Türkiye Katılım Hayat Emeklilik</div><span class="dot on" id="d1"></span><span class="dot" id="d2"></span><div id="prog"></div></footer>
+</div></div>
+
+<script>
+var START=8, END=18, PAGE_MS=15000;
+var RAW=[],DEMO_MODE=location.hash=="#demo";
+var DM=[["08:30","09:30","Haftalık BT Toplantısı","EB","AY MK SD"],["10:00","11:00","Hasar Süreçleri Değerlendirme","HÇ","BN FK OT İŞ"],["13:00","14:30","Proje Yönetim Kurulu","EB","AY MK SD ZT CÖ BN FK OT İŞ NA KY DE"],["16:30","17:30","Satış Strateji Toplantısı","HG","MK SD"]];
+function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function mid(){var t=new Date();t.setHours(0,0,0,0);return t.getTime()}
+function lm(ms){return Math.max(0,Math.min(1440,Math.round((ms-mid())/60000)))}
+function norm(x){return{S:x.s,E:x.e,t:x.p?"Özel toplantı":x.t,o:x.p?"":x.o,on:x.p?"":(x.on||""),od:x.p?"":(x.od||""),dk:x.p?[]:(x.dk||[]),k:x.p?[]:(x.k||[]),kind:x.kind||"accepted"}}
+function today(){var a=mid(),b=a+864e5;return RAW.filter(function(x){return x.E>a&&x.S<b}).map(function(x){var s=lm(x.S),e=lm(x.E);return{s:s,e:e,a:fm(s),b:fm(e>=1440?1439:e),t:x.t,o:x.o,on:x.on,od:x.od,dk:x.dk||[],k:x.k,kind:x.kind}}).sort(function(a,b){return a.s-b.s})}
+window.setData=function(d){
+ if(d.room)document.querySelector(".room").textContent=d.room;
+ if(d.sub)document.querySelector(".sub").textContent=d.sub;
+ if(d.meetings)RAW=d.meetings.map(norm);
+ var st=document.getElementById("demo");st.textContent=d.status||"";st.className=d.ok===false?"bad":"";
+ render()};
+window.enableDemo=function(){DEMO_MODE=true;RAW=DM.map(function(a){return{S:mid()+tm(a[0])*6e4,E:mid()+tm(a[1])*6e4,t:a[2],o:a[3],k:a[4].split(" "),kind:"accepted"}});window.isIdle=function(){return false};render()};
+if(DEMO_MODE)RAW=DM.map(function(a){return{S:mid()+tm(a[0])*6e4,E:mid()+tm(a[1])*6e4,t:a[2],o:a[3],k:a[4].split(" "),kind:"accepted"}});
+function av(o){return o?'<span class="av">'+esc(o)+'</span>':''}
+function org(m){var n=m.on||m.o;if(!n)return '';var x=m.od||'';return '<span class="onm"><b>'+esc(n)+'</b>'+(x?' - '+esc(x):'')+'</span>'}
+function att(m){if(!m.k.length)return '';return '<div class="at" data-n="'+m.k.length+'"><span class="al">'+(m.kind=='invited'?'Davetliler':'Katılanlar')+' ('+m.k.length+')</span>'+m.k.map(function(x,i){var d=m.dk&&m.dk[i];return '<div class="nm"><b>'+esc(x)+'</b>'+(d?' - '+esc(d):'')+'</div>'}).join('')+'</div>'}
+/* Sığmayan isimler "+N" olur: son isim görünür alandan taşmayana kadar geri alınır. */
+function fitAt(){document.querySelectorAll('.at[data-n]').forEach(function(a){
+ if(a._fit)return;a._fit=1;var b=a.getBoundingClientRect(),ch=[].slice.call(a.querySelectorAll('.nm')),hid=0,more=null;
+ function out(e){var q=e.getBoundingClientRect();return q.bottom>b.bottom+1||q.right>b.right+1}
+ while(ch.length&&(out(ch[ch.length-1])||(more&&out(more)))){a.removeChild(ch.pop());hid++;
+  if(!more){more=document.createElement('div');more.className='nm more';a.appendChild(more)}more.textContent='+'+hid+' kişi daha'}})}
+function tm(x){var p=x.split(":");return +p[0]*60+ +p[1]}
+function fm(m){var h=Math.floor(m/60),mm=m%60;return (h<10?"0":"")+h+":"+(mm<10?"0":"")+mm}
+var off=0,wake=0;
+function isIdle(){var d=new Date(Date.now()+off*60000),m=fx!=null?fx:d.getHours()*60+d.getMinutes();
+ if(location.hash=="#idle")return true;
+ var busy=today().some(function(x){return m<x.e&&x.s-m<=30});
+ if(busy)return false;
+ if(isWE())return true;
+ return Date.now()>wake&&(m<510||m>=1050)}
+function isWE(){var g=new Date(Date.now()+off*60000).getDay();return g==0||g==6}
+var fx=null,di=0,DEMO=[[null,''],[820,'Dolu'],[770,'Yakında başlıyor'],[735,'Boş'],[1035,'Gün sonu'],[1080,'Mesai dışı']];
+function nowMin(){if(fx!=null)return fx;var d=new Date();return d.getHours()*60+d.getMinutes()}
+function dur(m){var h=Math.floor(m/60),r=m%60;return h?h+" sa "+(r?r+" dk":""):r+" dk"}
+function put(id,h,cls){var e=document.getElementById(id);if(cls!==undefined&&e.className!==cls)e.className=cls;if(e._h!==h){e._h=h;e.innerHTML=h}}
+function render(){
+ var M=today();
+ var id=document.getElementById("idle"),ii=isIdle();if(ii!==window._ii){window._ii=ii;if(window.Android)Android.setDim(ii)}id.classList.toggle("on",ii);id.classList.toggle("we",ii&&isWE());
+ if(ii){var dd=new Date(Date.now()+off*60000);document.getElementById("iclk").textContent=fm(nowMin());
+  document.getElementById("imsg").textContent="Mesai dışı (08:30–17:30) · dokunarak uyandırın"}
+ var n=nowMin(),d=new Date(Date.now()+off*60000);
+ put("clk",fm(n%1440).replace(":","<i>:</i>"));
+ document.getElementById("dt").textContent=d.toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long"});
+ var cur=M.filter(function(m){return n>=m.s&&n<m.e})[0];
+ var nxt=M.filter(function(m){return m.s>n})[0];
+ var nc=document.getElementById("nowCard");
+ if(cur){
+  var NC="card now busy";
+  var pr=Math.round((n-cur.s)/(cur.e-cur.s)*100);
+  var NH='<div class="tag">ŞU AN TOPLANTIDA</div><div class="big">'+esc(cur.t)+'</div><div class="who">'+org(cur)+'</div>'+att(cur)+'<div class="rng">'+cur.a+' – '+cur.b+'</div><div class="bar"><i style="width:'+pr+'%"></i></div><div class="left">Bitişine '+dur(cur.e-n)+' kaldı</div>';put("nowCard",NH,NC);
+ }else{
+  var NC2="card now free";
+  var NH2='<div class="tag">ŞU AN</div><div class="big">Oda müsait</div><div class="who">'+(nxt?'Bir sonraki toplantıya '+dur(nxt.s-n)+' var':'Bugün başka toplantı yok')+'</div><div class="rng">'+fm(n%1440)+'</div>';put("nowCard",NH2,NC2);
+ }
+ var xc=document.getElementById("nextCard");
+ if(nxt){
+  var soon=nxt.s-n<=15;
+  put('nextCard','<div class="tag">SONRAKİ TOPLANTI</div><div class="t">'+nxt.a+' – '+nxt.b+'</div><div class="s">'+esc(nxt.t)+'</div><div class="w">'+org(nxt)+'</div>'+att(nxt)+'<span class="chip'+(soon?' soon':'')+'">'+dur(nxt.s-n)+' sonra başlıyor</span>');
+ }else{
+  put('nextCard','<div class="tag">SONRAKİ TOPLANTI</div><div class="s" style="margin-top:24px">Bugün için başka toplantı yok</div>');
+ }
+ var ax=document.getElementById("ax"),w=ax.parentNode.clientWidth-40,h="";
+ for(var i=START;i<=END;i++){var l=(i-START)/(END-START)*100;h+='<div class="h" style="left:'+l+'%"><em>'+i+':00</em></div>'}
+ M.forEach(function(m){var l=(m.s/60-START)/(END-START)*100,wd=(m.e-m.s)/60/(END-START)*100;h+='<div class="m'+(n>=m.e?' past':(n>=m.s?' cur':''))+'" style="left:'+l+'%;width:'+wd+'%"></div>'});
+ if(n/60>=START&&n/60<=END)h+='<div class="nl" style="left:'+((n/60-START)/(END-START)*100)+'%"></div>';
+ put('ax',h);
+ document.getElementById("sum").textContent=M.length+" toplantı";
+ var lst=document.getElementById("list"),fitN=Math.max(2,Math.floor(lst.clientHeight/73)),R=M,more=0;
+ if(R.length>fitN){var up=M.filter(function(m){return n<m.e}),dn=M.filter(function(m){return n>=m.e});
+  if(up.length>fitN){more=up.length-(fitN-1);R=up.slice(0,fitN-1)}
+  else R=dn.slice(dn.length-(fitN-up.length)).concat(up)}
+ put("list",R.map(function(m){var s=n>=m.e?"done":(n>=m.s?"cur":"wait"),tx={done:"Tamamlandı",cur:"Devam ediyor",wait:"Bekliyor"}[s];
+  return '<div class="row '+(s=="done"?"done":"")+'"><div class="tm">'+m.a+' – '+m.b+'</div><div class="sj"><b>'+esc(m.t)+'</b><span>'+esc(m.on||m.o||'')+(m.k.length?' · '+m.k.length+(m.kind=='invited'?' kişi davetli':' kişi kabul etti'):'')+'</span></div><div class="st '+s+'">'+tx+'</div></div>'}).join("")+(more?'<div class="row more">+'+more+' toplantı daha</div>':''));
+ fitAt();
+}
+var page=0,t0=Date.now();
+function show(p){page=p;t0=Date.now();
+ document.getElementById("p1").classList.toggle("on",p==0);
+ document.getElementById("p2").classList.toggle("on",p==1);
+ document.getElementById("d1").classList.toggle("on",p==0);
+ document.getElementById("d2").classList.toggle("on",p==1);}
+setInterval(function(){
+ var el=Date.now()-t0;
+ document.getElementById("prog").style.width=Math.min(100,el/PAGE_MS*100)+"%";
+ if(el>=PAGE_MS){if(isIdle())t0=Date.now();else show(1-page)}
+},100);
+setInterval(render,1000);
+document.getElementById("stage").addEventListener("click",function(e){
+ if(isIdle()){if(!isWE()){wake=Date.now()+30000;render()}return}
+ if(DEMO_MODE&&e.target.closest(".clock")){di=(di+1)%DEMO.length;fx=DEMO[di][0];wake=0;document.getElementById("demo").textContent=di?"Önizleme: "+DEMO[di][1]+" · saate dokun":"";render();return}
+ show(1-page)});
+document.getElementById("gear").addEventListener("click",function(e){e.stopPropagation();if(window.Android)Android.openSettings()});
+(function(){var tmr,lg=document.querySelector("header .logo");
+ function up(){clearTimeout(tmr)}
+ lg.addEventListener("pointerdown",function(){tmr=setTimeout(function(){if(window.Android)Android.openSettings()},5000)});
+ lg.addEventListener("pointerup",up);lg.addEventListener("pointerleave",up)})();
+function fit(){var s=Math.min(innerWidth/1280,innerHeight/800),st=document.getElementById("stage");if(!(s>0))return;
+ ["nowCard","nextCard"].forEach(function(id){document.getElementById(id)._h=null});
+ st.style.width=(innerWidth/s)+"px";st.style.height=(innerHeight/s)+"px";st.style.transform="scale("+s+")";render()}
+addEventListener("resize",fit);fit();render();
+</script>
+</body>
+</html>
