@@ -167,7 +167,7 @@ header>.hl{flex:1;min-width:0;margin-right:24px}header>.hl>div{min-width:0}.room
 </div></div>
 
 <script>
-var START=8, END=18, PAGE_MS=15000;
+var START=8, END=20, PAGE_MS=15000;
 var RAW=[],DEMO_MODE=location.hash=="#demo";
 var DM=[["08:30","09:30","Haftalık BT Toplantısı","EB","AY MK SD"],["10:00","11:00","Hasar Süreçleri Değerlendirme","HÇ","BN FK OT İŞ"],["13:00","14:30","Proje Yönetim Kurulu","EB","AY MK SD ZT CÖ BN FK OT İŞ NA KY DE"],["16:30","17:30","Satış Strateji Toplantısı","HG","MK SD"]];
 function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -200,7 +200,7 @@ function isIdle(){var d=new Date(Date.now()+off*60000),m=fx!=null?fx:d.getHours(
  var busy=today().some(function(x){return m<x.e&&x.s-m<=30});
  if(busy)return false;
  if(isWE())return true;
- return Date.now()>wake&&(m<510||m>=1050)}
+ return Date.now()>wake&&(m<480||m>=1200)}
 function isWE(){var g=new Date(Date.now()+off*60000).getDay();return g==0||g==6}
 var fx=null,di=0,DEMO=[[null,''],[820,'Dolu'],[770,'Yakında başlıyor'],[735,'Boş'],[1035,'Gün sonu'],[1080,'Mesai dışı']];
 function nowMin(){if(fx!=null)return fx;var d=new Date();return d.getHours()*60+d.getMinutes()}
@@ -210,7 +210,7 @@ function render(){
  var M=today();
  var id=document.getElementById("idle"),ii=isIdle();if(ii!==window._ii){window._ii=ii;if(window.Android)Android.setDim(ii)}id.classList.toggle("on",ii);id.classList.toggle("we",ii&&isWE());
  if(ii){var dd=new Date(Date.now()+off*60000);document.getElementById("iclk").textContent=fm(nowMin());
-  document.getElementById("imsg").textContent="Mesai dışı (08:30–17:30) · dokunarak uyandırın"}
+  document.getElementById("imsg").textContent="Mesai dışı (08:00–20:00) · dokunarak uyandırın"}
  var n=nowMin(),d=new Date(Date.now()+off*60000);
  put("clk",fm(n%1440).replace(":","<i>:</i>"));
  document.getElementById("dt").textContent=d.toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long"});
