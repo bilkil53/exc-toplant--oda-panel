@@ -6,7 +6,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, "dev/**"]   # dev/* dalları: tüm kontroller çalışır, yayın yapılmaz
   pull_request:
   workflow_dispatch:
 
@@ -33,8 +33,8 @@ jobs:
       - name: 2) Kod analizi (lint, uyarı = hata)
         run: ./gradlew --no-daemon lintDebug
 
-      - name: 3) Birim testleri (NTLM, EWS ayrıştırma, JSON)
-        run: ./gradlew --no-daemon testDebugUnitTest
+      - name: 3) Birim testleri (NTLM, EWS ayrıştırma, JSON, sunucu)
+        run: ./gradlew --no-daemon :core:test :server:test
 
       - name: 3b) Düzen testi (6 ekran boyutu, taşma varsa DUR)
         run: |
@@ -65,6 +65,8 @@ jobs:
           path: |
             app/build/reports/lint-results-debug.html
             app/build/reports/tests/
+            core/build/reports/tests/
+            server/build/reports/tests/
           retention-days: 14
 
   screen-test:
@@ -138,7 +140,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew --no-daemon assembleRelease
+        run: ./gradlew --no-daemon assembleRelease :server:serverJar
 
       - name: İmza doğrulama
         run: |
@@ -146,6 +148,8 @@ jobs:
           $ANDROID_HOME/build-tools/$APKS/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
           rm -f "$RUNNER_TEMP/release.jks"
           mv app/build/outputs/apk/release/app-release.apk oda-panel.apk
+          cp server/build/libs/odapanel-server.jar odapanel-server.jar
+          sha256sum oda-panel.apk odapanel-server.jar > SHA256SUMS.txt
 
       - name: Stabil yayın
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
@@ -154,4 +158,7 @@ jobs:
           name: Oda Paneli ${{ env.VERSION_NAME }}
           target_commitish: ${{ github.sha }}
           make_latest: true
-          files: oda-panel.apk
+          files: |
+            oda-panel.apk
+            odapanel-server.jar
+            SHA256SUMS.txt

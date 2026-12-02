@@ -1,6 +1,5 @@
 package tr.com.tks.odapanel;
 
-import android.util.Base64;
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
@@ -42,7 +41,7 @@ final class EwsClient {
             .followRedirects(false).retryOnConnectionFailure(false).build();
 
     /** Bugünün toplantıları. Önce birincil, olmazsa yedek adres. */
-    List<Ews.Meeting> today(Config c) throws Failure {
+    List<Ews.Meeting> today(EwsSettings c) throws Failure {
         Failure first = null;
         for (String url : new String[]{c.primaryUrl, c.backupUrl}) {
             if (url == null || url.isEmpty()) continue;
@@ -58,7 +57,7 @@ final class EwsClient {
         throw first != null ? first : new Failure("EWS adresi ayarlı değil");
     }
 
-    private List<Ews.Meeting> fetch(String url, Config c) throws Failure {
+    private List<Ews.Meeting> fetch(String url, EwsSettings c) throws Failure {
         ZoneId z = ZoneId.systemDefault();
         LocalDate d = LocalDate.now(z);
         Instant from = d.atStartOfDay(z).toInstant(), to = d.plusDays(1).atStartOfDay(z).toInstant();
@@ -108,7 +107,7 @@ final class EwsClient {
      * ilk hatada durur, hata önbelleğe yazılmaz.
      * @return yeni bilgi öğrenildiyse true
      */
-    boolean fillDepartments(Config c, List<Ews.Meeting> ms) {
+    boolean fillDepartments(EwsSettings c, List<Ews.Meeting> ms) {
         String url = lastUrl;
         if (url == null) return false;
         long now = System.currentTimeMillis(), deadline = now + DEPT_BUDGET_MS;
@@ -144,10 +143,10 @@ final class EwsClient {
     }
 
     /** Ayarlar ekranı için tek sunucudan okuma (hangi sunucunun cevap verdiğini görmek için). */
-    List<Ews.Meeting> fetchFrom(String url, Config c) throws Failure { return fetch(url, c); }
+    List<Ews.Meeting> fetchFrom(String url, EwsSettings c) throws Failure { return fetch(url, c); }
 
     /** NTLM el sıkışması: Type1 -> 401+Type2 -> Type3 (aynı bağlantı üzerinde). */
-    private String post(String url, Config c, String soap) throws Exception {
+    private String post(String url, EwsSettings c, String soap) throws Exception {
         Ntlm ntlm = new Ntlm(c.user, c.password);
         http.connectionPool().evictAll(); // NTLM bağlantıya bağlıdır: her el sıkışma taze bağlantıyla başlar
         String challenge;
@@ -163,7 +162,7 @@ final class EwsClient {
         }
         byte[] cbt = cert == null ? null : Ntlm.channelBindingHash(cert.getEncoded(), cert.getSigAlgName());
         String host = okhttp3.HttpUrl.get(url).host();
-        byte[] t3 = ntlm.type3(Base64.decode(challenge, Base64.DEFAULT), cbt, "HTTP/" + host);
+        byte[] t3 = ntlm.type3(java.util.Base64.getMimeDecoder().decode(challenge), cbt, "HTTP/" + host);
         try (Response r2 = http.newCall(req(url, soap, t3)).execute()) {
             String body = r2.body().string();
             if (r2.code() == 401) throw new AuthFailure();
@@ -175,7 +174,7 @@ final class EwsClient {
 
     private static Request req(String url, String soap, byte[] token) {
         return new Request.Builder().url(url).post(RequestBody.create(soap, XML))
-                .header("Authorization", "NTLM " + Base64.encodeToString(token, Base64.NO_WRAP))
+                .header("Authorization", "NTLM " + java.util.Base64.getEncoder().encodeToString(token))
                 .header("Connection", "keep-alive").build();
     }
 

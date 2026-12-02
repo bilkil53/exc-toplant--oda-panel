@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "oda-panel"
-include(":app")
+include(":core", ":server", ":app")

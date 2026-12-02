@@ -33,6 +33,9 @@ public class MainActivity extends Activity {
     private final EwsClient ews = new EwsClient();
     private WebView web;
     private boolean pageReady, demo;
+    /** Web modunda yüklü adres (null = yerel panel). */
+    private String loadedUrl;
+    private final Runnable retryWeb = () -> { if (loadedUrl != null) web.loadUrl(loadedUrl); };
     private volatile String lastMeetingsJson;
     private volatile long lastOk;
     private final AtomicBoolean inFlight = new AtomicBoolean();
@@ -56,7 +59,18 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
             @Override public void onPageFinished(WebView v, String u) {
                 pageReady = true;
+                if (loadedUrl != null) return; // web modu: sayfa veriyi sunucudan kendisi alır
                 if (demo) web.evaluateJavascript("window.enableDemo()", null); else push(cachedJson());
+            }
+
+            @Override public void onReceivedError(WebView v, android.webkit.WebResourceRequest r, android.webkit.WebResourceError e) {
+                if (loadedUrl == null || !r.isForMainFrame()) return;
+                // Sunucuya ulaşılamadı: sade bir uyarı göster, 30 sn sonra yeniden dene
+                v.loadDataWithBaseURL(null, "<html><body style='background:#F3F5F8;font-family:sans-serif;color:#71869B;"
+                        + "display:flex;align-items:center;justify-content:center;height:100vh;margin:0;font-size:28px'>"
+                        + "Panel sunucusuna ulaşılamıyor · yeniden deneniyor…</body></html>", "text/html", "utf-8", null);
+                ui.removeCallbacks(retryWeb);
+                ui.postDelayed(retryWeb, 30_000);
             }
         });
         setContentView(web);
@@ -67,12 +81,24 @@ public class MainActivity extends Activity {
         super.onResume();
         hideSystemUi();
         if (demo) return;
-        if (!Config.load(this).complete()) { startActivity(new Intent(this, SettingsActivity.class)); return; }
+        Config cfg = Config.load(this);
+        if (!cfg.complete()) { startActivity(new Intent(this, SettingsActivity.class)); return; }
+        if (cfg.webMode()) {
+            ui.removeCallbacks(poll);
+            if (!cfg.serverUrl.equals(loadedUrl)) { loadedUrl = cfg.serverUrl; pageReady = false; web.loadUrl(loadedUrl); }
+            return;
+        }
+        if (loadedUrl != null) { // web modundan yerel moda dönüş
+            loadedUrl = null;
+            ui.removeCallbacks(retryWeb);
+            pageReady = false;
+            web.loadDataWithBaseURL(null, asset("panel.html"), "text/html", "utf-8", null);
+        }
         ui.removeCallbacks(poll);
         if (!inFlight.get()) ui.post(poll);
     }
 
-    @Override protected void onPause() { super.onPause(); ui.removeCallbacks(poll); }
+    @Override protected void onPause() { super.onPause(); ui.removeCallbacks(poll); ui.removeCallbacks(retryWeb); }
 
     @Override protected void onDestroy() { io.shutdownNow(); web.destroy(); super.onDestroy(); }
 

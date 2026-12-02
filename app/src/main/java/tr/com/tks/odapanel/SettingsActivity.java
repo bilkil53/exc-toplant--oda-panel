@@ -60,6 +60,8 @@ public class SettingsActivity extends Activity {
         TextView ver = new TextView(this);
         ver.setText("Sürüm: " + version());
         box.addView(ver);
+        final EditText srv = field("Panel sunucusu – web modu (ör. https://odapanel.sirket.com.tr:8443/oda/leylak). Doluysa aşağıdaki oda/EWS alanları kullanılmaz.",
+                c.serverUrl, InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_CLASS_TEXT);
         final EditText room = field("Oda adı", c.roomName, InputType.TYPE_CLASS_TEXT);
         final EditText sub = field("Alt satır", c.roomSub, InputType.TYPE_CLASS_TEXT);
         final EditText mail = field("Oda e-posta adresi", c.roomEmail, InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS | InputType.TYPE_CLASS_TEXT);
@@ -77,6 +79,7 @@ public class SettingsActivity extends Activity {
         if (instErr != null) { msg.setText(instErr); sp.edit().remove("lastInstallError").apply(); }
 
         Runnable apply = () -> {
+            c.serverUrl = srv.getText().toString().trim();
             c.roomName = room.getText().toString();
             c.roomSub = sub.getText().toString();
             c.roomEmail = mail.getText().toString().trim();
@@ -88,6 +91,7 @@ public class SettingsActivity extends Activity {
         button("Bağlantıyı test et", () -> {
             apply.run();
             msg.setText("Deneniyor…");
+            if (c.webMode()) { testServer(c.serverUrl); return; }
             new Thread(() -> {
                 String r;
                 EwsClient ec = new EwsClient();
@@ -136,8 +140,9 @@ public class SettingsActivity extends Activity {
             String np = pin.getText().toString();
             if (!Config.hasPin(this) && np.length() < 4) { msg.setText("En az 4 haneli PIN belirleyin"); return; }
             if (np.length() > 0 && np.length() < 4) { msg.setText("PIN en az 4 hane olmalı"); return; }
+            if (c.webMode() && !c.serverUrl.startsWith("https://")) { msg.setText("Sunucu adresi https:// ile başlamalı"); return; }
             if (!c.complete()) { msg.setText("Oda adresi, kullanıcı, parola ve EWS adresi zorunlu"); return; }
-            if (!c.primaryUrl.startsWith("https://") || (!c.backupUrl.isEmpty() && !c.backupUrl.startsWith("https://"))) {
+            if (!c.webMode() && (!c.primaryUrl.startsWith("https://") || (!c.backupUrl.isEmpty() && !c.backupUrl.startsWith("https://")))) {
                 msg.setText("Adresler https:// ile başlamalı"); return;
             }
             try {
@@ -151,6 +156,28 @@ public class SettingsActivity extends Activity {
         button("Güncellemeleri denetle", this::checkUpdate);
         button("Kapat", this::finish);
         button("Uygulamadan çık", this::finishAffinity);
+    }
+
+    /** Web modu bağlantı testi: sunucunun /api/oda/... yanıtı. */
+    private void testServer(String url) {
+        new Thread(() -> {
+            String api = url.replaceFirst("/oda/", "/api/oda/");
+            long t0 = System.currentTimeMillis();
+            try {
+                okhttp3.OkHttpClient http = new okhttp3.OkHttpClient.Builder()
+                        .callTimeout(20, java.util.concurrent.TimeUnit.SECONDS).build();
+                try (okhttp3.Response r = http.newCall(new okhttp3.Request.Builder().url(api).build()).execute()) {
+                    String b = r.body().string();
+                    boolean ok = r.isSuccessful() && b.contains("\"ok\":true");
+                    say((ok ? "✓ " : "✗ ") + "Sunucu yanıtı: HTTP " + r.code() + " (" + (System.currentTimeMillis() - t0) + " ms)"
+                            + (r.isSuccessful() && !ok ? " · sunucu Exchange'e ulaşamıyor" : ""));
+                }
+            } catch (javax.net.ssl.SSLException e) {
+                say("✗ Sertifika doğrulanamadı (" + e.getMessage() + ")");
+            } catch (Exception e) {
+                say("✗ Sunucuya ulaşılamıyor (" + e.getClass().getSimpleName() + ")");
+            }
+        }).start();
     }
 
     private void say(String t) { ui.post(() -> { if (msg != null) msg.setText(t); }); }

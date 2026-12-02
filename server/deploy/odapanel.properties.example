@@ -1,0 +1,23 @@
+# /etc/odapanel/odapanel.properties  (sahibi: root:odapanel, izin: 640)
+# Dosya UTF-8 olmalı. Parolalar yalnızca bu dosyada durur.
+
+listen.port=8443
+# Wildcard sertifika + özel anahtar (PKCS12): openssl pkcs12 -export ... -out /etc/odapanel/odapanel.p12
+tls.keystore=/etc/odapanel/odapanel.p12
+tls.password=PKCS12_PAROLASI
+
+# Yalnızca bu ağlardan erişim (tablet ağı + yerel test). Boş bırakılırsa herkes erişir.
+allow=10.198.0.0/16,127.0.0.1/32
+
+ews.url=https://mail.ornek.com.tr/EWS/Exchange.asmx
+ews.backup=
+ews.user=ETKIALANI\\servis-hesabi
+ews.password=SERVIS_HESABI_PAROLASI
+
+# Odalar: room.<kimlik>.*  -> tablet adresi: https://<sunucu>:8443/oda/<kimlik>
+room.leylak.email=leylak@ornek.com.tr
+room.leylak.name=Leylak
+room.leylak.sub=Şirket Adı · 17. Kat
+#room.menekse.email=menekse@ornek.com.tr
+#room.menekse.name=Menekşe
+#room.menekse.sub=Şirket Adı · 17. Kat
