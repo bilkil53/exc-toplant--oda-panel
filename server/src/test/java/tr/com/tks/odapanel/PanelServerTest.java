@@ -17,6 +17,7 @@ public class PanelServerTest {
         p.setProperty("ews.password", "x");
         p.setProperty("room.leylak.email", "oda@example.com");
         p.setProperty("room.leylak.name", "Leylak");
+        p.setProperty("allow", "*");
         return p;
     }
 
@@ -30,8 +31,10 @@ public class PanelServerTest {
         assertFalse(s.allowed(InetAddress.getByName("::1"))); // IPv6 izin listesinde yoksa reddedilir
     }
 
-    @Test public void emptyAllowMeansAll() throws Exception {
+    @Test public void starAllowsAllButEmptyRefused() throws Exception {
         assertTrue(new PanelServer(base(), new byte[0]).allowed(InetAddress.getByName("192.168.1.5")));
+        Properties p = base(); p.remove("allow");
+        try { new PanelServer(p, new byte[0]); fail(); } catch (IllegalArgumentException ok) { assertTrue(ok.getMessage().contains("allow")); }
     }
 
     @Test public void cidrEdges() {

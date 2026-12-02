@@ -7,7 +7,8 @@ Wants=network-online.target
 [Service]
 User=odapanel
 Group=odapanel
-ExecStart=/usr/bin/java -Duser.timezone=Europe/Istanbul -Xmx128m -jar /opt/odapanel/odapanel-server.jar /etc/odapanel/odapanel.properties
+Environment=LANG=C.UTF-8
+ExecStart=/usr/bin/java -Duser.timezone=Europe/Istanbul -Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.net.httpserver.maxReqTime=10 -Dsun.net.httpserver.maxRspTime=10 -Xmx128m -jar /opt/odapanel/odapanel-server.jar /etc/odapanel/odapanel.properties
 Restart=always
 RestartSec=10
 # Sertlestirme
@@ -21,6 +22,10 @@ ProtectKernelModules=true
 ProtectControlGroups=true
 RestrictSUIDSGID=true
 LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+ProtectProc=invisible
+UMask=0077
 CapabilityBoundingSet=
 ReadOnlyPaths=/etc/odapanel /opt/odapanel
 

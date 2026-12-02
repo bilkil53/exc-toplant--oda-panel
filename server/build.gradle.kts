@@ -27,3 +27,9 @@ tasks.register<Jar>("serverJar") {
     from({ configurations.runtimeClasspath.get().filter { it.name.endsWith("jar") }.map { zipTree(it) } })
     exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "META-INF/versions/9/module-info.class")
 }
+
+// Kod analizi: tüm derleyici uyarıları hata (yayını durdurur)
+tasks.withType<JavaCompile>().configureEach {
+    options.compilerArgs.addAll(listOf("-Xlint:all", "-Xlint:-options", "-Werror"))
+    options.encoding = "UTF-8"
+}

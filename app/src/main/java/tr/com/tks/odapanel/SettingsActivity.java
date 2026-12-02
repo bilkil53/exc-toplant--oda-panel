@@ -140,7 +140,12 @@ public class SettingsActivity extends Activity {
             String np = pin.getText().toString();
             if (!Config.hasPin(this) && np.length() < 4) { msg.setText("En az 4 haneli PIN belirleyin"); return; }
             if (np.length() > 0 && np.length() < 4) { msg.setText("PIN en az 4 hane olmalı"); return; }
-            if (c.webMode() && !c.serverUrl.startsWith("https://")) { msg.setText("Sunucu adresi https:// ile başlamalı"); return; }
+            if (c.webMode() && !c.serverUrl.matches("https://[A-Za-z0-9.-]+(:\\d{1,5})?/oda/[a-z0-9-]{1,40}")) {
+                msg.setText("Sunucu adresi şu biçimde olmalı: https://sunucu:8443/oda/oda-adi"); return;
+            }
+            if (c.webMode()) { // web modunda Exchange bilgileri tablette tutulmaz
+                c.password = ""; c.user = ""; c.roomEmail = ""; c.primaryUrl = ""; c.backupUrl = "";
+            }
             if (!c.complete()) { msg.setText("Oda adresi, kullanıcı, parola ve EWS adresi zorunlu"); return; }
             if (!c.webMode() && (!c.primaryUrl.startsWith("https://") || (!c.backupUrl.isEmpty() && !c.backupUrl.startsWith("https://")))) {
                 msg.setText("Adresler https:// ile başlamalı"); return;

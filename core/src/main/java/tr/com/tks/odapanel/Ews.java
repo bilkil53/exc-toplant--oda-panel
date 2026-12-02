@@ -33,6 +33,7 @@ public final class Ews {
     }
 
     public static final class EwsException extends Exception {
+        private static final long serialVersionUID = 1L;
         public final String code;
         EwsException(String code) { super("EWS hata: " + code); this.code = code; }
     }

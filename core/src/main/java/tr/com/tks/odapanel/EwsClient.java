@@ -22,6 +22,7 @@ import okhttp3.Response;
 /** EWS'ye NTLM ile bağlanır; birincil adres başarısızsa yedeği dener. Sertifika hatasında asla atlamaz. */
 final class EwsClient {
     static class Failure extends Exception {
+        private static final long serialVersionUID = 1L;
         /** Yalnızca ayarlar ekranında gösterilen ayrıntı (panel ekranında değil). */
         final String detail;
         Failure(String msg) { this(msg, ""); }
@@ -30,6 +31,7 @@ final class EwsClient {
 
     /** 401: yanlış parola vb. Yedek adres denenmez, sorgu seyrekleşir (AD hesap kilitlenmesini önlemek için). */
     static final class AuthFailure extends Failure {
+        private static final long serialVersionUID = 1L;
         AuthFailure() { super("Kimlik doğrulama başarısız – ayarları kontrol edin"); }
     }
 

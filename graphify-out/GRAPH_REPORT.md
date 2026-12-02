@@ -1,17 +1,17 @@
 # Graph Report - exc-toplant--oda-panel  (2026-12-02)
 
 ## Corpus Check
-- 26 files · ~13,710 words
+- 26 files · ~14,150 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: .xml 6, .properties 2, (none) 1)
 
 ## Summary
-- 376 nodes · 728 edges · 31 communities (13 shown, 18 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 32 edges (avg confidence: 0.85)
+- 382 nodes · 743 edges · 30 communities (13 shown, 17 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 33 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `95816631`
+- Built from commit: `b6c2916a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -33,11 +33,10 @@
 - steps
 - screen-test
 - on
-- list
 
 ## God Nodes (most connected - your core abstractions)
 1. `CoreTest` - 28 edges
-2. `MainActivity` - 20 edges
+2. `MainActivity` - 21 edges
 3. `Ews` - 20 edges
 4. `SettingsActivity` - 19 edges
 5. `Ntlm` - 19 edges
@@ -48,8 +47,6 @@
 10. `Meeting` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Config` --inherits--> `EwsSettings`  [EXTRACTED]
-  app/src/main/java/tr/com/tks/odapanel/Config.java → core/src/main/java/tr/com/tks/odapanel/EwsSettings.java
 - `MainActivity` --references--> `EwsClient`  [EXTRACTED]
   app/src/main/java/tr/com/tks/odapanel/MainActivity.java → core/src/main/java/tr/com/tks/odapanel/EwsClient.java
 - `Room` --references--> `Meeting`  [EXTRACTED]
@@ -58,27 +55,29 @@
   server/src/main/java/tr/com/tks/odapanel/PanelServer.java → core/src/main/java/tr/com/tks/odapanel/EwsClient.java
 - `Room` --references--> `EwsSettings`  [EXTRACTED]
   server/src/main/java/tr/com/tks/odapanel/PanelServer.java → core/src/main/java/tr/com/tks/odapanel/EwsSettings.java
+- `Config` --inherits--> `EwsSettings`  [EXTRACTED]
+  app/src/main/java/tr/com/tks/odapanel/Config.java → core/src/main/java/tr/com/tks/odapanel/EwsSettings.java
 
 ## Import Cycles
 - None detected.
 
-## Communities (31 total, 18 thin omitted)
+## Communities (30 total, 17 thin omitted)
 
 ### Community 0 - "MainActivity.java"
-Cohesion: 0.08
+Cohesion: 0.10
 Nodes (3): MainActivity, Bridge, WebViewClient
 
 ### Community 1 - "org.junit.Test"
-Cohesion: 0.11
-Nodes (4): Ews, EwsException, Meeting, CoreTest
+Cohesion: 0.09
+Nodes (5): Ews, EwsException, Md4, PanelJson, CoreTest
 
 ### Community 2 - "Config"
-Cohesion: 0.15
+Cohesion: 0.09
 Nodes (3): BootReceiver, Config, InstallReceiver
 
 ### Community 4 - "EwsClient.java"
 Cohesion: 0.10
-Nodes (4): EwsClient, AuthFailure, Failure, EwsSettings
+Nodes (5): Meeting, EwsClient, AuthFailure, Failure, EwsSettings
 
 ### Community 7 - "with"
 Cohesion: 0.12
@@ -117,22 +116,22 @@ Cohesion: 0.40
 Nodes (5): on, pull_request, push, workflow_dispatch, branches
 
 ## Knowledge Gaps
-- **18 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `EwsClient` connect `EwsClient.java` to `MainActivity.java`, `SettingsActivity.java`, `PanelServer`?**
-  _High betweenness centrality (0.102) - this node is a cross-community bridge._
+  _High betweenness centrality (0.104) - this node is a cross-community bridge._
 - **Should `MainActivity.java` be split into smaller, more focused modules?**
-  _Cohesion score 0.07777777777777778 - nodes in this community are weakly interconnected._
-- **Why does `MainActivity` connect `MainActivity.java` to `SettingsActivity.java`, `EwsClient.java`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+  _Cohesion score 0.10384068278805121 - nodes in this community are weakly interconnected._
+- **Why does `MainActivity` connect `MainActivity.java` to `SettingsActivity.java`, `MainActivity.java`, `EwsClient.java`?**
+  _High betweenness centrality (0.078) - this node is a cross-community bridge._
 - **Should `org.junit.Test` be split into smaller, more focused modules?**
-  _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08853410740203194 - nodes in this community are weakly interconnected._
 - **Why does `CoreTest` connect `org.junit.Test` to `CoreTest.java`, `Ntlm`, `.parse`?**
   _High betweenness centrality (0.049) - this node is a cross-community bridge._
+- **Should `Config` be split into smaller, more focused modules?**
+  _Cohesion score 0.0945945945945946 - nodes in this community are weakly interconnected._
 - **Should `EwsClient.java` be split into smaller, more focused modules?**
-  _Cohesion score 0.1010752688172043 - nodes in this community are weakly interconnected._
-- **Should `with` be split into smaller, more focused modules?**
-  _Cohesion score 0.125 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1028225806451613 - nodes in this community are weakly interconnected._

@@ -268,11 +268,15 @@ document.getElementById("gear").addEventListener("click",function(e){e.stopPropa
  lg.addEventListener("pointerdown",function(){tmr=setTimeout(function(){if(window.Android)Android.openSettings()},5000)});
  lg.addEventListener("pointerup",up);lg.addEventListener("pointerleave",up)})();
 /* Web modu: sayfa sunucudan (/oda/<oda>) açıldıysa veriyi /api/oda/<oda> adresinden kendisi alır */
-(function(){if(location.pathname.indexOf("/oda/")!==0)return;var api="/api"+location.pathname,last=0;
- function pull(){fetch(api,{cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()})
+(function(){if(location.pathname.indexOf("/oda/")!==0)return;var api="/api"+location.pathname.replace(/\/$/,""),last=0,loaded=Date.now();
+ function pull(){var c=window.AbortController?new AbortController():null,t=c&&setTimeout(function(){c.abort()},10000);
+  fetch(api,{cache:"no-store",signal:c&&c.signal}).then(function(r){if(!r.ok)throw r.status;return r.json()})
   .then(function(d){last=Date.now();window.setData(d)})
-  .catch(function(){window.setData({ok:false,status:"Panel sunucusuna ulaşılamıyor"+(last?" · son güncelleme "+fm(Math.floor((last-mid())/6e4)):"")})})}
- pull();setInterval(pull,30000)})();
+  .catch(function(){window.setData({ok:false,status:"Panel sunucusuna ulaşılamıyor"+(last?" · son güncelleme "+new Date(last).toTimeString().slice(0,5):"")})})
+  .then(function(){if(t)clearTimeout(t)})}
+ pull();setInterval(function(){pull();
+  /* sunucu güncellemesi tabletlere ulaşsın: sayfa günde bir kez (gece 03:00 civarı) yenilenir */
+  var d=new Date();if(Date.now()-loaded>36e5&&d.getHours()===3)location.reload()},30000)})();
 function fit(){var s=Math.min(innerWidth/1280,innerHeight/800),st=document.getElementById("stage");if(!(s>0))return;
  ["nowCard","nextCard"].forEach(function(id){document.getElementById(id)._h=null});
  st.style.width=(innerWidth/s)+"px";st.style.height=(innerHeight/s)+"px";st.style.transform="scale("+s+")";render()}

@@ -151,6 +151,21 @@ jobs:
           cp server/build/libs/odapanel-server.jar odapanel-server.jar
           sha256sum oda-panel.apk odapanel-server.jar > SHA256SUMS.txt
 
+      - name: 8) Sunucu kontrolü (yayınlanacak jar gerçekten çalışıyor mu)
+        run: |
+          D=$RUNNER_TEMP/smoke; mkdir -p $D; PW=$(openssl rand -hex 16)
+          keytool -genkeypair -keystore $D/t.p12 -storetype PKCS12 -storepass "$PW" -alias t -keyalg EC -dname CN=localhost -validity 1 >/dev/null 2>&1
+          printf 'listen.port=18443\ntls.keystore=%s\ntls.password=%s\nallow=127.0.0.1/32\news.url=https://127.0.0.1:9/EWS/Exchange.asmx\news.user=x\news.password=x\nroom.test.email=t@x\nroom.test.name=Test\n' "$D/t.p12" "$PW" > $D/s.properties
+          java -jar odapanel-server.jar $D/s.properties > $D/log 2>&1 & PID=$!
+          for i in $(seq 1 30); do curl -skf https://127.0.0.1:18443/saglik >/dev/null && break; sleep 1; done
+          set -e
+          curl -skf https://127.0.0.1:18443/saglik | grep -q ok
+          curl -skf https://127.0.0.1:18443/oda/test | grep -q "<html"
+          curl -skf https://127.0.0.1:18443/api/oda/test | grep -q '"ok"'
+          test "$(curl -sk -o /dev/null -w '%{http_code}' -X POST https://127.0.0.1:18443/oda/test)" = 405
+          test "$(curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1:18443/oda/yok)" = 404
+          kill $PID; rm -rf $D; echo "sunucu jar kontrolü tamam"
+
       - name: Stabil yayın
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:

@@ -50,8 +50,11 @@ public final class PanelServer {
 
     PanelServer(Properties p, byte[] page) {
         this.page = page;
-        for (String c : p.getProperty("allow", "").split(","))
-            if (!c.trim().isEmpty()) allow.add(cidr(c.trim()));
+        String al = p.getProperty("allow", "").trim();
+        if (al.isEmpty()) throw new IllegalArgumentException("allow= boş: erişime izinli ağları yazın (herkese açmak için allow=*)");
+        if (!"*".equals(al))
+            for (String c : al.split(","))
+                if (!c.trim().isEmpty()) allow.add(cidr(c.trim()));
         for (String k : p.stringPropertyNames()) {
             if (!k.startsWith("room.") || !k.endsWith(".email")) continue;
             String id = k.substring(5, k.length() - 6);
@@ -95,7 +98,7 @@ public final class PanelServer {
         return v;
     }
 
-    /** İzin listesi boşsa herkes; doluysa yalnızca listedeki ağlar (IPv6 reddedilir). */
+    /** allow=* ise herkes; aksi halde yalnızca listedeki ağlar (IPv6 reddedilir). */
     boolean allowed(InetAddress a) {
         if (allow.isEmpty()) return true;
         byte[] b = a.getAddress();
@@ -107,9 +110,13 @@ public final class PanelServer {
 
     /** Tüm odaları sırayla yeniler (tek iş parçacığı: EwsClient önbelleği paylaşılır). */
     void pollAll() {
-        if (System.currentTimeMillis() < authBlockedUntil) return;
+        String today = LocalDate.now().toString();
+        if (System.currentTimeMillis() < authBlockedUntil) { // bekleme: ağa gitmeden durum/gün güncel kalsın
+            for (Room r : rooms.values()) fail(r, "Kimlik doğrulama başarısız – sunucu ayarlarını kontrol edin", today);
+            return;
+        }
         for (Room r : rooms.values()) {
-            String day = LocalDate.now().toString();
+            String day = today;
             try {
                 List<Ews.Meeting> ms = ews.today(r.ews);
                 r.last = ms;
@@ -120,7 +127,7 @@ public final class PanelServer {
             } catch (EwsClient.AuthFailure a) {
                 authBlockedUntil = System.currentTimeMillis() + AUTH_BACKOFF_MS;
                 log("Kimlik doğrulama başarısız; 15 dk beklenecek (hesap kilitlenmesin)");
-                fail(r, a.getMessage(), day);
+                for (Room x : rooms.values()) fail(x, a.getMessage(), day);
                 return;
             } catch (EwsClient.Failure f) {
                 log(r.id + ": " + f.getMessage() + (f.detail.isEmpty() ? "" : " (" + f.detail + ")"));
@@ -147,6 +154,7 @@ public final class PanelServer {
             String m = e.getRequestMethod();
             if (!"GET".equals(m) && !"HEAD".equals(m)) { send(e, 405, "text/plain", new byte[0]); return; }
             String path = e.getRequestURI().getPath();
+            if (path.length() > 1 && path.endsWith("/")) path = path.substring(0, path.length() - 1);
             if ("/saglik".equals(path)) { send(e, 200, "text/plain", "ok".getBytes(StandardCharsets.UTF_8)); return; }
             boolean api = path.startsWith("/api/oda/");
             String id = api ? path.substring(9) : path.startsWith("/oda/") ? path.substring(5) : null;
@@ -165,6 +173,7 @@ public final class PanelServer {
         h.set("Cache-Control", "no-store");
         h.set("X-Content-Type-Options", "nosniff");
         h.set("Referrer-Policy", "no-referrer");
+        h.set("Strict-Transport-Security", "max-age=31536000");
         h.set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'");
         boolean head = "HEAD".equals(e.getRequestMethod());
         e.sendResponseHeaders(code, head ? -1 : (body.length == 0 ? -1 : body.length));
@@ -189,6 +198,7 @@ public final class PanelServer {
         try (FileInputStream in = new FileInputStream(req(p, "tls.keystore"))) { ks.load(in, pw); }
         KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
         kmf.init(ks, pw);
+        java.util.Arrays.fill(pw, '\0');
         SSLContext tls = SSLContext.getInstance("TLS");
         tls.init(kmf.getKeyManagers(), null, null);
 
