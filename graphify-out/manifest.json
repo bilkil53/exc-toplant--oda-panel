@@ -1,8 +1,8 @@
 {
   ".github/workflows/ci.yml": {
-    "mtime": 1796236388.856614,
-    "seen": 1796236396.876249,
-    "ast_hash": "019c67d58e0b7a7888eac68bafb79fe6",
+    "mtime": 1796239232.6307662,
+    "seen": 1796239242.1202438,
+    "ast_hash": "18b86a2e1219c60aaeacbbd6b5476e59",
     "semantic_hash": ""
   },
   "app/build.gradle.kts": {
@@ -18,21 +18,21 @@
     "semantic_hash": ""
   },
   "app/src/main/java/tr/com/tks/odapanel/Config.java": {
-    "mtime": 1796235285.847657,
-    "seen": 1796235401.9533868,
-    "ast_hash": "7dad5cc0cfb71650d41e3cf34c462040",
+    "mtime": 1796239220.9554698,
+    "seen": 1796239242.1202512,
+    "ast_hash": "5bad96ad44cdd8c727d594b60fe932b9",
     "semantic_hash": ""
   },
   "app/src/main/java/tr/com/tks/odapanel/MainActivity.java": {
-    "mtime": 1796236192.2702086,
-    "seen": 1796236396.8762581,
-    "ast_hash": "9fcbc33b1f3b48a0d50a9f017ccbceb6",
+    "mtime": 1796239220.9547358,
+    "seen": 1796239242.1202538,
+    "ast_hash": "d88215ed81b04050d34337c581d9b641",
     "semantic_hash": ""
   },
   "app/src/main/java/tr/com/tks/odapanel/SettingsActivity.java": {
-    "mtime": 1796236192.2705002,
-    "seen": 1796236396.8762589,
-    "ast_hash": "8064782a313e68e5b6f8f15e54f3acf7",
+    "mtime": 1796239220.9552927,
+    "seen": 1796239242.120255,
+    "ast_hash": "7de9c21ae14d4aab839aca0266772821",
     "semantic_hash": ""
   },
   "build.gradle.kts": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "settings.gradle.kts": {
-    "mtime": 1796235373.1098776,
-    "seen": 1796235401.9534066,
-    "ast_hash": "acf28f58229d42e1da432b54739b15ec",
+    "mtime": 1796239226.5773206,
+    "seen": 1796239242.1202679,
+    "ast_hash": "10d798deff809d3dc5ef261fdff1a244",
     "semantic_hash": ""
   },
   "README.md": {
@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "app/src/main/assets/panel.html": {
-    "mtime": 1796236192.2726622,
-    "seen": 1796236396.8762765,
-    "ast_hash": "89d34eb0e13c2b1ad0051830d0390c38",
+    "mtime": 1796239226.563188,
+    "seen": 1796239242.1202726,
+    "ast_hash": "4217e2a1718dc08299938a3b3efa3c57",
     "semantic_hash": ""
   },
   "app/src/main/res/drawable-nodpi/ic_star.png": {
@@ -147,24 +147,6 @@
     "mtime": 1796043795.1330087,
     "seen": 1796235401.9534016,
     "ast_hash": "b0358a79918acde1d2736ca4633fc1d2",
-    "semantic_hash": ""
-  },
-  "server/build.gradle.kts": {
-    "mtime": 1796236192.272405,
-    "seen": 1796236396.8762698,
-    "ast_hash": "81ac82a84e0e15246f74b7ee36ffe43d",
-    "semantic_hash": ""
-  },
-  "server/src/main/java/tr/com/tks/odapanel/PanelServer.java": {
-    "mtime": 1796236192.2709801,
-    "seen": 1796236396.876271,
-    "ast_hash": "7a9647d475572179ea2f4893edaf44f4",
-    "semantic_hash": ""
-  },
-  "server/src/test/java/tr/com/tks/odapanel/PanelServerTest.java": {
-    "mtime": 1796236192.271328,
-    "seen": 1796236396.8762722,
-    "ast_hash": "a00a1aa667b7e56f90dd7495a280de81",
     "semantic_hash": ""
   }
 }

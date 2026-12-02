@@ -33,23 +33,6 @@ public class MainActivity extends Activity {
     private final EwsClient ews = new EwsClient();
     private WebView web;
     private boolean pageReady, demo;
-    /** Web modunda yüklü adres (null = yerel panel). */
-    private String loadedUrl;
-    private boolean errorShown;
-    private final Runnable retryWeb = () -> { if (loadedUrl != null) { errorShown = false; web.loadUrl(loadedUrl); } };
-
-    /** Web modunda sunucuya ulaşılamazsa: uyarı + çark (ayarlara her zaman girilebilsin), 30 sn'de yeniden dene. */
-    private void showWebError(String why) {
-        errorShown = true;
-        web.loadDataWithBaseURL(null, "<html><body style='background:#F3F5F8;font-family:sans-serif;color:#71869B;margin:0;"
-                + "display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-size:28px'>"
-                + "<div>Panel sunucusuna ulaşılamıyor · yeniden deneniyor…</div><div style='font-size:18px;margin-top:12px'>"
-                + android.text.Html.escapeHtml(why) + "</div>"
-                + "<button onclick='Android.openSettings()' style='position:fixed;right:16px;bottom:12px;font-size:22px;"
-                + "border:0;background:none;color:#71869B'>⚙ Ayarlar</button></body></html>", "text/html", "utf-8", null);
-        ui.removeCallbacks(retryWeb);
-        ui.postDelayed(retryWeb, 30_000);
-    }
     private volatile String lastMeetingsJson;
     private volatile long lastOk;
     private final AtomicBoolean inFlight = new AtomicBoolean();
@@ -73,22 +56,9 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
             @Override public void onPageFinished(WebView v, String u) {
                 pageReady = true;
-                if (loadedUrl != null) return; // web modu: sayfa veriyi sunucudan kendisi alır
                 if (demo) web.evaluateJavascript("window.enableDemo()", null); else push(cachedJson());
             }
 
-            @Override public void onReceivedError(WebView v, android.webkit.WebResourceRequest r, android.webkit.WebResourceError e) {
-                if (loadedUrl != null && r.isForMainFrame()) showWebError("Bağlantı hatası");
-            }
-
-            @Override public void onReceivedHttpError(WebView v, android.webkit.WebResourceRequest r, android.webkit.WebResourceResponse e) {
-                if (loadedUrl != null && r.isForMainFrame()) showWebError("Sunucu yanıtı: HTTP " + e.getStatusCode());
-            }
-
-            @Override public void onReceivedSslError(WebView v, android.webkit.SslErrorHandler h, android.net.http.SslError e) {
-                h.cancel(); // sertifika hatası asla atlanmaz
-                if (loadedUrl != null) showWebError("Sertifika doğrulanamadı");
-            }
         });
         setContentView(web);
         web.loadDataWithBaseURL(null, asset("panel.html"), "text/html", "utf-8", null);
@@ -100,23 +70,11 @@ public class MainActivity extends Activity {
         if (demo) return;
         Config cfg = Config.load(this);
         if (!cfg.complete()) { startActivity(new Intent(this, SettingsActivity.class)); return; }
-        if (cfg.webMode()) {
-            ui.removeCallbacks(poll);
-            if (!cfg.serverUrl.equals(loadedUrl)) { loadedUrl = cfg.serverUrl; pageReady = false; errorShown = false; web.loadUrl(loadedUrl); }
-            else if (errorShown) { ui.removeCallbacks(retryWeb); ui.post(retryWeb); }
-            return;
-        }
-        if (loadedUrl != null) { // web modundan yerel moda dönüş
-            loadedUrl = null;
-            ui.removeCallbacks(retryWeb);
-            pageReady = false;
-            web.loadDataWithBaseURL(null, asset("panel.html"), "text/html", "utf-8", null);
-        }
         ui.removeCallbacks(poll);
         if (!inFlight.get()) ui.post(poll);
     }
 
-    @Override protected void onPause() { super.onPause(); ui.removeCallbacks(poll); ui.removeCallbacks(retryWeb); }
+    @Override protected void onPause() { super.onPause(); ui.removeCallbacks(poll); }
 
     @Override protected void onDestroy() { io.shutdownNow(); web.destroy(); super.onDestroy(); }
 
@@ -147,7 +105,7 @@ public class MainActivity extends Activity {
                 save(json);
                 // Toplantılar hemen ekrana; departmanlar ardından (yavaşlarsa ekran beklemez)
                 final String first = json;
-                ui.post(() -> { if (loadedUrl == null) push(first); });
+                ui.post(() -> push(first));
                 if (ews.fillDepartments(c, ms)) {
                     json = PanelJson.build(c.roomName, c.roomSub, ms, true, "", today(), lastOk, ews::department);
                     lastMeetingsJson = json;
@@ -162,7 +120,6 @@ public class MainActivity extends Activity {
             final long delay = next;
             ui.post(() -> {
                 inFlight.set(false);
-                if (loadedUrl != null) return; // bu arada web moduna geçildi: yerel sorgu durur
                 push(j);
                 if (!isFinishing()) { ui.removeCallbacks(poll); ui.postDelayed(poll, delay); }
             });

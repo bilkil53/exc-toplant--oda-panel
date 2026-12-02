@@ -22,8 +22,6 @@ final class Config extends EwsSettings {
     private static final String ALIAS = "odapanel-key";
 
     String roomName = "", roomSub = "";
-    /** Web modu: doluysa tablet paneli bu sunucudan açar (ör. https://odapanel.../oda/leylak); EWS bilgileri gerekmez. */
-    String serverUrl = "";
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("panel", Context.MODE_PRIVATE); }
 
@@ -36,7 +34,6 @@ final class Config extends EwsSettings {
         c.user = p.getString("user", c.user);
         c.primaryUrl = p.getString("primaryUrl", c.primaryUrl);
         c.backupUrl = p.getString("backupUrl", c.backupUrl);
-        c.serverUrl = p.getString("serverUrl", c.serverUrl);
         // Eski kurulum (1.0.15 ve öncesi): birincil exc1 idi, yedek mail.* → yedek birincile taşınır
         String oldP = c.primaryUrl, oldB = c.backupUrl;
         if (c.primaryUrl.contains("://exc1.")) { c.primaryUrl = c.backupUrl.contains("://exc1.") ? "" : c.backupUrl; c.backupUrl = ""; }
@@ -52,17 +49,15 @@ final class Config extends EwsSettings {
         return c;
     }
 
-    boolean webMode() { return !serverUrl.isEmpty(); }
-
     boolean complete() {
-        return webMode() || (!password.isEmpty() && !roomEmail.isEmpty() && !user.isEmpty() && !primaryUrl.isEmpty());
+        return (!password.isEmpty() && !roomEmail.isEmpty() && !user.isEmpty() && !primaryUrl.isEmpty());
     }
 
     void save(Context ctx) throws Exception {
         prefs(ctx).edit().putString("roomName", roomName).putString("roomSub", roomSub)
                 .putString("roomEmail", roomEmail.trim()).putString("user", user.trim())
                 .putString("primaryUrl", primaryUrl.trim()).putString("backupUrl", backupUrl.trim())
-                .putString("serverUrl", serverUrl.trim())
+                .remove("serverUrl") // eski web modu ayarı temizlenir
                 .putString("pwd", encrypt(password)).apply();
     }
 
