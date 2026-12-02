@@ -1,0 +1,2 @@
+# Gerçek sır değil: örnek ayar dosyasındaki eski yer tutucu (PKCS12_PAROLASI), sonraki commit'te boşaltıldı
+945328d404aa4f32bc3ef6d1433246d255cc648f:server/deploy/odapanel.properties.example:generic-api-key:7
