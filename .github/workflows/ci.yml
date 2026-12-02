@@ -1,6 +1,6 @@
 # Yayın öncesi kontrol sırası:
-# sızıntı taraması → kod analizi → birim testleri → (sunucu güvenlik testi: sunucu yok, uygulanmaz)
-# → imza kontrolü → APK → R8 → (sunucu kontrolü: uygulanmaz) → ekran testleri (emülatör) → stabil yayın
+# sızıntı taraması → kod analizi (lint + javac -Werror) → birim testleri (sunucu güvenlik testi dahil: izin listesi, yol, ayar)
+# → ekran testleri (emülatör) → imza kontrolü → APK → R8 → sunucu kontrolü (jar duman testi) → stabil yayın
 # Biri kırmızıysa sonraki adım çalışmaz. Ayrı test ortamı yok: main'e her push yeşilse yayındır.
 name: ci
 
