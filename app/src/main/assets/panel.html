@@ -243,7 +243,7 @@ function render(){
   if(up.length>fitN){more=up.length-(fitN-1);R=up.slice(0,fitN-1)}
   else R=dn.slice(dn.length-(fitN-up.length)).concat(up)}
  put("list",R.map(function(m){var s=n>=m.e?"done":(n>=m.s?"cur":"wait"),tx={done:"Tamamlandı",cur:"Devam ediyor",wait:"Bekliyor"}[s];
-  return '<div class="row '+(s=="done"?"done":"")+'"><div class="tm">'+m.a+' – '+m.b+'</div><div class="sj"><b>'+esc(m.t)+'</b><span>'+esc(m.on||m.o||'')+(m.k.length?' · '+m.k.length+(m.kind=='invited'?' kişi davetli':' kişi kabul etti'):'')+'</span></div><div class="st '+s+'">'+tx+'</div></div>'}).join("")+(more?'<div class="row more">+'+more+' toplantı daha</div>':''));
+  return '<div class="row '+(s=="done"?"done":"")+'"><div class="tm">'+m.a+' – '+m.b+'</div><div class="sj"><b>'+esc(m.t)+'</b><span>'+[m.on||m.o||'',m.k.length?m.k.length+(m.kind=='invited'?' kişi davetli':' kişi kabul etti'):''].filter(Boolean).map(esc).join(' · ')+'</span></div><div class="st '+s+'">'+tx+'</div></div>'}).join("")+(more?'<div class="row more">+'+more+' toplantı daha</div>':''));
  fitAt();
 }
 var page=0,t0=Date.now();

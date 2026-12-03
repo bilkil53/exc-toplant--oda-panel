@@ -81,6 +81,27 @@ public class CoreTest {
         return "<t:Attendee><t:Mailbox><t:Name>" + name + "</t:Name><t:EmailAddress>" + mail + "</t:EmailAddress></t:Mailbox><t:ResponseType>" + resp + "</t:ResponseType></t:Attendee>";
     }
 
+    @Test public void roomAsOrganizerHidden() throws Exception {
+        String x = S + "<m:GetItemResponse><m:ResponseMessages><m:GetItemResponseMessage><m:Items>"
+                + "<t:CalendarItem><t:Subject>A</t:Subject><t:Start>2026-11-25T07:30:00Z</t:Start><t:End>2026-11-25T08:30:00Z</t:End>"
+                + "<t:Organizer><t:Mailbox><t:Name>Örnek Oda</t:Name><t:EmailAddress>oda@x</t:EmailAddress></t:Mailbox></t:Organizer>"
+                + "<t:RequiredAttendees>" + att("Ali Veli Yılmaz", "a@x", "Accept") + "</t:RequiredAttendees></t:CalendarItem>"
+                + "<t:CalendarItem><t:Subject>B</t:Subject><t:Start>2026-11-25T09:00:00Z</t:Start><t:End>2026-11-25T10:00:00Z</t:End>"
+                + "<t:Organizer><t:Mailbox><t:Name>Örnek Oda</t:Name><t:EmailAddress>/o=Org/ou=Grup/cn=Recipients/cn=0123456789abcdef0123456789abcdef-oda</t:EmailAddress></t:Mailbox></t:Organizer>"
+                + "<t:DisplayTo>Örnek Oda</t:DisplayTo></t:CalendarItem>"
+                + "<t:CalendarItem><t:Subject>C</t:Subject><t:Start>2026-11-25T11:00:00Z</t:Start><t:End>2026-11-25T12:00:00Z</t:End>"
+                + "<t:Organizer><t:Mailbox><t:Name>Ayşe Kara</t:Name><t:EmailAddress>/o=Org/ou=Grup/cn=Recipients/cn=0123456789abcdef0123456789abcdef-x-oda</t:EmailAddress></t:Mailbox></t:Organizer></t:CalendarItem>"
+                + "</m:Items></m:GetItemResponseMessage></m:ResponseMessages></m:GetItemResponse></s:Body></s:Envelope>";
+        List<Ews.Meeting> ms = Ews.parseGetItem(x, "oda@x");
+        assertEquals("", ms.get(0).organizer);
+        assertEquals("", ms.get(0).organizerAddr);
+        assertEquals(List.of("Ali Veli Yılmaz"), ms.get(0).accepted);
+        assertEquals("", ms.get(1).organizer);
+        assertTrue(ms.get(1).invited.isEmpty()); // oda kendi davetlisi olarak da görünmez
+        assertEquals("Ayşe Kara", ms.get(2).organizer); // takma adı "x-oda": oda sanılmamalı
+        assertTrue(!Ews.isRoom("", "Ali", "", ""));    // oda adresi boşken kimse gizlenmez
+    }
+
     @Test public void parseGetItem() throws Exception {
         String x = S + "<m:GetItemResponse><m:ResponseMessages><m:GetItemResponseMessage><m:Items>"
                 + "<t:CalendarItem><t:Subject>Bütçe &amp; plan</t:Subject><t:Sensitivity>Normal</t:Sensitivity><t:Start>2026-11-25T07:30:00Z</t:Start><t:End>2026-11-25T08:30:00Z</t:End>"

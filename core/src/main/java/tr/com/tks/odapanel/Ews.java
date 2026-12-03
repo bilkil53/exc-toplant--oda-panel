@@ -111,6 +111,17 @@ public final class Ews {
         return ids;
     }
 
+    /** Düzenleyen oda mı? SMTP adresi, Exchange iç adresinin (EX) son parçası ya da odanın katılımcı listesindeki adı ile. */
+    static boolean isRoom(String orgMail, String orgName, String room, String roomName) {
+        if (orgMail.isEmpty() && orgName.isEmpty()) return false;
+        if (!orgMail.isEmpty() && orgMail.equalsIgnoreCase(room)) return true;
+        String local = room.contains("@") ? room.substring(0, room.indexOf('@')).toLowerCase(Locale.ROOT) : "";
+        String om = orgMail.toLowerCase(Locale.ROOT);
+        if (!local.isEmpty() && om.startsWith("/o=")
+                && om.matches(".*/cn=([0-9a-f]{32}-)?" + java.util.regex.Pattern.quote(local))) return true;
+        return !roomName.isEmpty() && orgName.equalsIgnoreCase(roomName);
+    }
+
     /** @param room oda adresi; katılımcı listesinden çıkarılır. */
     public static List<Meeting> parseGetItem(String xml, String room) throws Exception {
         Document d = parse(xml);
@@ -160,6 +171,11 @@ public final class Ews {
                     String key = mail.isEmpty() ? "#" + text(a, "Name") : mail.toLowerCase(Locale.ROOT);
                     people.put(key, new String[]{fullName(text(a, "Name"), mail), resp});
                 }
+            }
+            // Toplantı doğrudan oda takviminde açıldıysa düzenleyen odanın kendisidir: gerçek kişi bilinmez, satır gizlenir.
+            if (isRoom(orgMail, m.organizer, room, roomName)) {
+                if (roomName.isEmpty()) roomName = m.organizer;
+                m.organizer = ""; m.organizerInitials = ""; m.organizerAddr = "";
             }
             for (Map.Entry<String, String[]> e : people.entrySet()) {
                 String[] p = e.getValue();
